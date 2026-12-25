@@ -17,6 +17,11 @@ is_ubuntu() {
 download() {
   if [ -d "${dotfiles_path}" ]; then
     echo "ngmy/dotfiles already exists in '${dotfiles_path}'"
+    # use the existing one without asking if it cannot ask (e.g. installed by Dev Containers after cloning)
+    if [ ! -t 0 ]; then
+      echo "Using the existing ngmy/dotfiles in '${dotfiles_path}'..."
+      return
+    fi
     local yn
     read -p 'Do you want to re-download ngmy/dotfiles and continue the installation? (y/N)' yn
     if [ "${yn}" != 'y' ]; then
