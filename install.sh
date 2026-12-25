@@ -46,6 +46,7 @@ backup() {
     -name '.*' \
     -not -name '.bashrc_ubuntu' \
     -not -name '.git' \
+    -not -name '.gitconfig_gh' \
     -not -name '.gitconfig_linux' \
     -not -name '.gitconfig_mac' \
     -not -name '.gitmodules' \
@@ -61,6 +62,7 @@ install() {
     -name '.*' \
     -not -name '.bashrc_ubuntu' \
     -not -name '.git' \
+    -not -name '.gitconfig_gh' \
     -not -name '.gitconfig_linux' \
     -not -name '.gitconfig_mac' \
     -not -name '.gitmodules' \
@@ -71,7 +73,12 @@ install() {
     ln -fnsv "${dotfiles_path}/.bashrc_ubuntu" "${HOME}/.bashrc_os"
   fi
   if is_linux; then
-    ln -fnsv "${dotfiles_path}/.gitconfig_linux" "${HOME}/.gitconfig_os"
+    # use GitHub CLI as the credential helper if Git Credential Manager is not installed
+    if [ -x /usr/local/share/gcm-core/git-credential-manager-core ]; then
+      ln -fnsv "${dotfiles_path}/.gitconfig_linux" "${HOME}/.gitconfig_os"
+    elif type gh > /dev/null 2>&1; then
+      ln -fnsv "${dotfiles_path}/.gitconfig_gh" "${HOME}/.gitconfig_os"
+    fi
   fi
   if is_mac; then
     ln -fnsv "${dotfiles_path}/.gitconfig_mac" "${HOME}/.gitconfig_os"
