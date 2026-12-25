@@ -35,6 +35,10 @@ services=(
   cron
 )
 for service in "${services[@]}"; do
+  # skip services that are not installed
+  if ! command -v "${service}" > /dev/null 2>&1; then
+    continue
+  fi
   if ! service "${service}" status > /dev/null 2>&1; then
     echo "Firing up ${service} daemon..." >&2
     sudo service "${service}" start > /dev/null 2>&1
